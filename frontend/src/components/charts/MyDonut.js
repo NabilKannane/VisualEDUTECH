@@ -13,6 +13,8 @@ ChartJS.register(
     Legend
 );
 
+ChartJS.defaults.font.family = '"Inter", ui-sans-serif, system-ui, sans-serif';
+
 
     export default function MyDonut(props) {
         const data ={
@@ -31,10 +33,17 @@ ChartJS.register(
 
         }
         const options = {
-                
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { usePointStyle: true, padding: 16 },
+                },
+            },
         }
       return (
-        <div className='flex justify-center w-full h-80'>
+        <div className='flex justify-center w-full h-72'>
             <Doughnut 
              data = {data}
              options={options}

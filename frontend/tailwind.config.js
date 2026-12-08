@@ -10,6 +10,9 @@ module.exports = {
     transparent: "transparent",
     current: "currentColor",
     extend: {
+      fontFamily: {
+        sans: ["Inter", ...require("tailwindcss/defaultTheme").fontFamily.sans],
+      },
       colors: {
         // light mode
         tremor: {

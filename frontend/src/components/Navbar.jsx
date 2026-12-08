@@ -56,33 +56,37 @@ const Navbar = () => {
 
   const handleActiveMenu = () => setActiveMenu(!activeMenu);
 
+  const pageTitle =
+    { "/dashboard": "Dashboard", "/upload": "Upload", "/results": "Results" }[
+      location.pathname.toLowerCase()
+    ] || "";
+
+  const handleLogout = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    navigate("/login", { replace: true });
+  };
+
   if (location.pathname !== "/login") {
     return (
-      <div className="flex justify-between p-2 md:ml-6 md:mr-6 relative">
-        <NavButton
-          title="Menu"
-          customFunc={handleActiveMenu}
-          color={currentColor}
-          icon={<AiOutlineMenu />}
-        />
-        <div className="flex">
+      <div className="flex items-center justify-between h-16 px-2 md:px-6 relative">
+        <div className="flex items-center gap-2">
           <NavButton
-             customFunc={()=>{
-              localStorage.removeItem("accessToken");
-              localStorage.removeItem("refreshToken");
-              // sessionStorage.clear();
-              navigate("/login", { replace: true });
-            }}
-
-            title="Logout"
-            dotColor="red"
-            color="black"
-            icon={<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
-          </svg>
-          }
+            title="Menu"
+            customFunc={handleActiveMenu}
+            color={currentColor}
+            icon={<AiOutlineMenu />}
           />
+          <span className="font-semibold text-slate-900">{pageTitle}</span>
         </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+        >
+          <AiOutlinePoweroff />
+          <span className="hidden sm:inline">Logout</span>
+        </button>
       </div>
     );
   }

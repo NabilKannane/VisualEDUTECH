@@ -1,86 +1,108 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { AiOutlineLeft, AiOutlineRight } from "react-icons/ai";
+import { ClipLoader } from "react-spinners";
 
-const Carousel = (props) => {
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+
+const Carousel = ({ data, folder }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [data, setData] = useState(props.data || []);
-  const [images, setimages] = useState([])
+  const [images, setImages] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const lists = []
+    let cancelled = false;
+    setLoading(true);
+    setActiveIndex(0);
 
-    // data.map(async (item) => {
-    //   let s = await axios
-    //     .get(`http://localhost:5000/convertImage?name=${item}`)
-    //     .then((res) => "data:image/jpeg;base64," + res.data)
-    //     // console.log(s);
-    //   lists.push(s)
-    // });
-
-    console.log(props.folder)
-    data.map(async (item) => {
-      let s = await axios
-        .get(`http://localhost:5000/convertImage?name=${item}${props?.folder ? `&folder=${props.folder}`: '' }`)
-        .then((res) => "data:image/jpeg;base64," + res.data)
-        // console.log(s);
-      lists.push(s)
+    // Charge toutes les images dans l'ordre, ignore celles qui échouent
+    Promise.all(
+      (data || []).map((name) =>
+        axios
+          .get(`${API_URL}/convertImage`, { params: folder ? { name, folder } : { name } })
+          .then((res) => ({ name, src: "data:image/jpeg;base64," + res.data }))
+          .catch(() => null)
+      )
+    ).then((result) => {
+      if (!cancelled) {
+        setImages(result.filter(Boolean));
+        setLoading(false);
+      }
     });
 
-setimages(lists)
-    
-  }, [data]);
+    return () => {
+      cancelled = true;
+    };
+  }, [data, folder]);
 
-  const handlePrev = () => {
-    setActiveIndex((prevIndex) =>
-      prevIndex === 0 ? data.length - 1 : prevIndex - 1
+  const count = images.length;
+  const handlePrev = () => setActiveIndex((i) => (i === 0 ? count - 1 : i - 1));
+  const handleNext = () => setActiveIndex((i) => (i === count - 1 ? 0 : i + 1));
+
+  if (loading) {
+    return (
+      <div className="h-56 md:h-96 rounded-xl bg-slate-100 flex items-center justify-center">
+        <ClipLoader color="#023e8a" size={28} />
+      </div>
     );
-  };
+  }
 
-  const handleNext = () => {
-    setActiveIndex((prevIndex) =>
-      prevIndex === data.length - 1 ? 0 : prevIndex + 1
+  if (!count) {
+    return (
+      <div className="h-40 rounded-xl bg-slate-100 flex items-center justify-center text-sm text-slate-500">
+        No images available
+      </div>
     );
-  };
+  }
 
-  // const pathImages = "../../../SmartEdu/kafka_hadoop_spark_hive/src/images/";
+  const current = images[activeIndex];
 
   return (
-    <div className="relative w-full">
-      {/* Carousel wrapper */}
-      <div className="relative h-56 overflow-hidden rounded-lg md:h-96">
-        {/* Map sur les données pour afficher les images */}
-        {
-          images.map((item, index) => (
-            <div
-              key={index}
-              className={`duration-700 ease-in-out ${
-                index === activeIndex ? "block" : "hidden"
-              }`}
-              data-carousel-item="active"
+    <div>
+      <div className="relative h-56 md:h-96 rounded-xl overflow-hidden bg-slate-900">
+        <img src={current.src} alt={current.name} className="h-full w-full object-contain" />
+
+        {count > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={handlePrev}
+              aria-label="Previous image"
+              className="absolute left-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/90 text-slate-800 flex items-center justify-center shadow hover:bg-white"
             >
-              <img
-                src={item}
-                className="absolute block w-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"
-                alt={`Slide ${index + 1}`}
-              />
-            </div>
-          ))}
+              <AiOutlineLeft />
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              aria-label="Next image"
+              className="absolute right-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/90 text-slate-800 flex items-center justify-center shadow hover:bg-white"
+            >
+              <AiOutlineRight />
+            </button>
+          </>
+        )}
+
+        <span className="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1 text-xs text-white tabular-nums">
+          {activeIndex + 1} / {count}
+        </span>
       </div>
-      {/* Slider controls */}
-      <button
-        type="button"
-        className="absolute top-0 start-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus:outline-none"
-        onClick={handlePrev}
-      >
-        {/* SVG pour le bouton précédent */}
-      </button>
-      <button
-        type="button"
-        className="absolute top-0 end-0 z-30 flex items-center justify-center h-full px-4 cursor-pointer group focus:outline-none"
-        onClick={handleNext}
-      >
-        {/* SVG pour le bouton suivant */}
-      </button>
+
+      {count > 1 && (
+        <div className="flex justify-center gap-1.5 mt-3">
+          {images.map((img, i) => (
+            <button
+              key={img.name}
+              type="button"
+              onClick={() => setActiveIndex(i)}
+              aria-label={`Image ${i + 1}`}
+              className={`h-2 rounded-full transition-all ${
+                i === activeIndex ? "w-6 bg-[#023e8a]" : "w-2 bg-slate-300 hover:bg-slate-400"
+              }`}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 };
