@@ -1,0 +1,5 @@
+node_modules/
+
+# Secrets (mots de passe, clés JWT)
+.env
+.env.*

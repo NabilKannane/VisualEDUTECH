@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: dockerfile
+    container_name: visualedutech-backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./backend/.env
+    volumes:
+      # Les vidéos uploadées restent sur votre PC
+      - ./backend/uploads:/app/uploads
+      # Décommentez si le dossier SmartEdu est à côté de VisualEDUTECH
+      # (nécessaire pour le traitement d'images/vidéos de app.js)
+      # - ../SmartEdu:/SmartEdu
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: dockerfile
+    container_name: visualedutech-frontend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./frontend/.env
+    depends_on:
+      - backend
+    restart: unless-stopped
