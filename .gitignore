@@ -1,5 +1,9 @@
 node_modules/
 
+# Vidéos envoyées par les utilisateurs (on garde le dossier vide pour multer)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
 # Secrets (mots de passe, clés JWT)
 .env
 .env.*
